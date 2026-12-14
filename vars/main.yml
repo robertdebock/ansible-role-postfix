@@ -5,6 +5,7 @@ postfix_service: postfix
 
 _postfix_daemon_directory:
   default: /usr/libexec/postfix
+  Archlinux: /usr/lib/postfix/bin
   Debian: /usr/lib/postfix/sbin
   Suse: /usr/lib/postfix/bin
 
