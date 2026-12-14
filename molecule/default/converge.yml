@@ -1,14 +1,31 @@
----
 - name: Converge
   hosts: all
   become: true
   gather_facts: true
-
-  roles:
-    - role: robertdebock.postfix
-      postfix_myhostname: "smtp.example.com"
-      postfix_mydomain: "example.com"
-      postfix_myorigin: "example.com"
-      postfix_aliases:
+  tasks:
+  - name: Converge with debug
+    block:
+    - name: Include robertdebock.postfix
+      ansible.builtin.include_role:
+        name: robertdebock.postfix
+      vars:
+        postfix_myhostname: smtp.example.com
+        postfix_mydomain: example.com
+        postfix_myorigin: example.com
+        postfix_aliases:
         - name: root
           destination: test@example.com
+    rescue:
+    - name: DEBUG status
+      ansible.builtin.shell: systemctl status postfix --no-pager -l 2>&1 | tail -30;
+        echo ---; journalctl -u postfix --no-pager -n 60 2>&1; echo ---; postfix check;
+        postconf -n | head -30 2>&1 | tail -30
+      register: dbg
+      changed_when: false
+      failed_when: false
+    - name: DEBUG print
+      ansible.builtin.debug:
+        msg: '{{ dbg.stdout_lines }}'
+    - name: DEBUG fail
+      ansible.builtin.fail:
+        msg: role failed (debug branch)
